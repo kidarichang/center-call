@@ -55,11 +55,11 @@ if not SKIP_SCAN:
     procs = []
     for i, c in enumerate(chunks(pc_kws, 10)):
         open(f'{pref}_kp{i}.txt', 'w').write('\n'.join(c))
-        procs.append(subprocess.Popen(['node', 'run.js', f'{pref}_kp{i}.txt', f'{pref}_p{i}.json', 'pc'],
+        procs.append(subprocess.Popen(['node', 'run.cjs', f'{pref}_kp{i}.txt', f'{pref}_p{i}.json', 'pc'],
                                       stderr=subprocess.DEVNULL))
     for i, c in enumerate(chunks(m_kws, 2)):
         open(f'{pref}_km{i}.txt', 'w').write('\n'.join(c))
-        procs.append(subprocess.Popen(['node', 'run.js', f'{pref}_km{i}.txt', f'{pref}_m{i}.json', 'm'],
+        procs.append(subprocess.Popen(['node', 'run.cjs', f'{pref}_km{i}.txt', f'{pref}_m{i}.json', 'm'],
                                       stderr=subprocess.DEVNULL))
     for pr in procs:
         pr.wait()

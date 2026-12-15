@@ -63,6 +63,29 @@ if not SKIP_SCAN:
                                       stderr=subprocess.DEVNULL))
     for pr in procs:
         pr.wait()
+    # 빈 결과(검색 차단 등)가 많으면 그 키워드만 잠시 후 한 번 더 검색
+    for kind, tag in (('p', 'pc'), ('m', 'm')):
+        files = sorted(glob.glob(f'{pref}_{kind}[0-9]*.json'))
+        empty_kw = [r['kw'] for f in files for r in json.load(open(f)) if not r['items']]
+        if len(empty_kw) < 20:
+            continue
+        time.sleep(180)
+        procs = []
+        for i, c in enumerate(chunks(empty_kw, 4)):
+            open(f'{pref}_r{kind}{i}.txt', 'w').write('\n'.join(c))
+            procs.append(subprocess.Popen(['node', 'run.cjs', f'{pref}_r{kind}{i}.txt', f'{pref}_r{kind}{i}.out', tag],
+                                          stderr=subprocess.DEVNULL))
+        for pr in procs:
+            pr.wait()
+        redo = {}
+        for f in glob.glob(f'{pref}_r{kind}*.out'):
+            for r in json.load(open(f)):
+                if r['items']:
+                    redo[r['kw']] = r
+        for f in files:
+            rows = json.load(open(f))
+            rows = [redo.get(r['kw'], r) if not r['items'] else r for r in rows]
+            json.dump(rows, open(f, 'w'))
 
 junk = re.compile(r'(?<=[가-힣])(LG|KT|가격|유플러스|다이소|앤텔레콤|엘지|요금제KT)|(?<=[격제심])선불')
 def analyze(files):

@@ -98,7 +98,7 @@ def analyze(files):
             seen = []
             for x in r['items']:
                 u = (x['url'] or x['srcUrl']).replace('://m.cafe', '://cafe')
-                if x['ad'] or u in seen:
+                if x.get('ad') or u in seen:
                     continue
                 seen.append(u)
             for i, u in enumerate(seen[:10]):
